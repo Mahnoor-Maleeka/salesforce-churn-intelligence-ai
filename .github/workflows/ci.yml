@@ -26,4 +26,4 @@ jobs:
         run: python -m ml.train
 
       - name: Run pytest suite
-        run: pytest -v
+        run: python -m pytest -v
