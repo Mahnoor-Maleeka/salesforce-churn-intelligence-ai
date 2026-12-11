@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Salesforce Fleet Churn & Expansion Intelligence</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --panel: #111827;
+      --panel-alt: #1e293b;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --sf-blue: #0176d3;
+      --sf-blue-light: #38bdf8;
+      --crit: #ef4444;
+      --high: #f97316;
+      --med: #eab308;
+      --low: #22c55e;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+    header {
+      background: linear-gradient(135deg, #0f172a 0%, #0b2545 100%);
+      border-bottom: 1px solid var(--border);
+      padding: 20px 28px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .brand h1 { margin: 0; font-size: 1.35rem; font-weight: 700; }
+    .brand p { margin: 4px 0 0; color: var(--muted); font-size: 0.9rem; }
+    .badge-pill {
+      background: rgba(1, 118, 211, 0.18);
+      border: 1px solid var(--sf-blue);
+      color: #7dd3fc;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+    .container { max-width: 1320px; margin: 0 auto; padding: 24px; }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    .kpi-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 18px;
+    }
+    .kpi-label { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
+    .kpi-value { font-size: 1.7rem; font-weight: 700; margin-top: 6px; }
+    .kpi-sub { font-size: 0.82rem; color: var(--muted); margin-top: 4px; }
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 20px;
+      margin-bottom: 24px;
+    }
+    @media (max-width: 960px) {
+      .main-grid { grid-template-columns: 1fr; }
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+    }
+    .card h2 { margin: 0 0 14px; font-size: 1.08rem; }
+    .slider-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+    }
+    @media (max-width: 640px) {
+      .slider-grid { grid-template-columns: 1fr; }
+    }
+    .control { background: var(--panel-alt); padding: 12px; border-radius: 8px; border: 1px solid #263449; }
+    .control label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.83rem;
+      color: #cbd5e1;
+      margin-bottom: 6px;
+      font-weight: 600;
+    }
+    .control input[type="range"] { width: 100%; accent-color: var(--sf-blue-light); }
+    .control select, .control input[type="number"] {
+      width: 100%;
+      background: #0f172a;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 6px 8px;
+      font-size: 0.88rem;
+    }
+    .score-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+    .score-big { font-size: 2.6rem; font-weight: 800; line-height: 1; }
+    .tier-badge {
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.85rem;
+      text-transform: uppercase;
+    }
+    .tier-Critical { background: rgba(239, 68, 68, 0.2); color: #fca5a5; border: 1px solid var(--crit); }
+    .tier-High { background: rgba(249, 115, 22, 0.2); color: #fdba74; border: 1px solid var(--high); }
+    .tier-Medium { background: rgba(234, 179, 8, 0.2); color: #fde047; border: 1px solid var(--med); }
+    .tier-Low { background: rgba(34, 197, 94, 0.2); color: #86efac; border: 1px solid var(--low); }
+    .bar-bg {
+      height: 12px;
+      background: #0f172a;
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+    .bar-fill { height: 100%; transition: width 0.25s ease, background 0.25s ease; }
+    .driver-list { list-style: none; padding: 0; margin: 12px 0; }
+    .driver-list li {
+      background: var(--panel-alt);
+      border-left: 3px solid var(--sf-blue-light);
+      padding: 9px 12px;
+      border-radius: 6px;
+      margin-bottom: 8px;
+      font-size: 0.86rem;
+    }
+    .action-box {
+      background: rgba(1, 118, 211, 0.14);
+      border: 1px solid var(--sf-blue);
+      border-radius: 8px;
+      padding: 12px;
+      font-size: 0.88rem;
+      margin-top: 12px;
+    }
+    .action-box strong { color: #7dd3fc; display: block; margin-bottom: 4px; }
+    .table-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .filter-group button {
+      background: var(--panel-alt);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.82rem;
+      margin-left: 6px;
+    }
+    .filter-group button.active { background: var(--sf-blue); border-color: var(--sf-blue); }
+    table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+    th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid #1e293b; }
+    th { color: var(--muted); font-weight: 600; font-size: 0.78rem; text-transform: uppercase; }
+    tr:hover { background: rgba(56, 189, 248, 0.05); }
+    .btn-load {
+      background: var(--sf-blue);
+      color: #fff;
+      border: none;
+      padding: 5px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+    .btn-load:hover { background: #0284c7; }
+    .muted { color: var(--muted); font-size: 0.82rem; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <h1>Salesforce Fleet Churn & Expansion Intelligence</h1>
+      <p>Real-Time ML Scoring Engine + Explainable Risk Drivers + Automated CS Playbooks</p>
+    </div>
+    <div class="badge-pill" id="modelBadge">Calibrated HistGBM • Loading Metrics...</div>
+  </header>
+
+  <div class="container">
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">Holdout ROC-AUC</div>
+        <div class="kpi-value" id="kpiRocAuc">--</div>
+        <div class="kpi-sub">Temporal Split (2026-Q2)</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Top-20% Churn Capture</div>
+        <div class="kpi-value" id="kpiTop20">--</div>
+        <div class="kpi-sub" id="kpiLift">Top-Decile Lift: --</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Critical Accounts (Sample)</div>
+        <div class="kpi-value" id="kpiCritical">--</div>
+        <div class="kpi-sub">Score &ge; 75 triggers Flow Task</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Sample ARR at Risk</div>
+        <div class="kpi-value" id="kpiArrRisk">--</div>
+        <div class="kpi-sub">Critical + High Risk Accounts</div>
+      </div>
+    </div>
+
+    <div class="main-grid">
+      <div class="card">
+        <h2>Interactive Account Risk Sandbox</h2>
+        <p class="muted" style="margin-top:-6px;margin-bottom:14px;">
+          Adjust live Salesforce & fleet telematics signals to test <code>POST /predict</code> in real time.
+        </p>
+        <div class="slider-grid">
+          <div class="control">
+            <label>Account Name <span id="lblSegment">Mid-Market</span></label>
+            <input type="text" id="inName" value="Apex Freight Logistics" style="width:100%;background:#0f172a;color:#f8fafc;border:1px solid #334155;border-radius:6px;padding:6px 8px;" />
+          </div>
+          <div class="control">
+            <label>Segment</label>
+            <select id="inSegment">
+              <option value="Enterprise">Enterprise</option>
+              <option value="Mid-Market" selected>Mid-Market</option>
+              <option value="SMB">SMB</option>
+            </select>
+          </div>
+          <div class="control">
+            <label>Active Vehicles (of <span id="lblContracted">100</span>) <span id="valActive">52</span></label>
+            <input type="range" id="inActive" min="5" max="110" value="52" />
+          </div>
+          <div class="control">
+            <label>Daily Logins (Prior: 28) <span id="valLogins">11</span></label>
+            <input type="range" id="inLogins" min="1" max="60" value="11" />
+          </div>
+          <div class="control">
+            <label>High-Severity Tickets (30d) <span id="valHighTickets">3</span></label>
+            <input type="range" id="inHighTickets" min="0" max="8" value="3" />
+          </div>
+          <div class="control">
+            <label>Days to Renewal <span id="valRenewal">28</span></label>
+            <input type="range" id="inRenewal" min="5" max="365" value="28" />
+          </div>
+          <div class="control">
+            <label>Billing Overdue Days <span id="valOverdue">18</span></label>
+            <input type="range" id="inOverdue" min="0" max="60" value="18" />
+          </div>
+          <div class="control">
+            <label>Feature Adoption (0-100) <span id="valAdoption">44</span></label>
+            <input type="range" id="inAdoption" min="10" max="99" value="44" />
+          </div>
+          <div class="control">
+            <label>NPS Score <span id="valNps">-15</span></label>
+            <input type="range" id="inNps" min="-100" max="100" value="-15" />
+          </div>
+          <div class="control">
+            <label>Annual Recurring Revenue ($)</label>
+            <input type="number" id="inArr" value="56000" min="1000" step="1000" />
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Salesforce Account Risk Card Preview</h2>
+        <div class="score-header">
+          <div>
+            <div class="muted" id="outAccountName">Apex Freight Logistics</div>
+            <div class="score-big" id="outChurnScore">--</div>
+            <div class="muted" id="outLatency">Scoring latency: -- ms</div>
+          </div>
+          <span class="tier-badge tier-Medium" id="outTierBadge">--</span>
+        </div>
+
+        <div class="bar-bg"><div class="bar-fill" id="outChurnBar" style="width:0%"></div></div>
+
+        <div style="display:flex;justify-content:space-between;font-size:0.85rem;margin-bottom:6px;">
+          <span>Expansion Propensity</span>
+          <strong id="outExpScore">--%</strong>
+        </div>
+        <div class="bar-bg" style="height:8px;"><div class="bar-fill" id="outExpBar" style="width:0%;background:#38bdf8;"></div></div>
+
+        <div style="font-size:0.85rem;font-weight:700;margin-top:14px;">Top 3 Explainable Risk Drivers</div>
+        <ul class="driver-list" id="outDrivers">
+          <li>Loading prediction...</li>
+        </ul>
+
+        <div class="action-box">
+          <strong>Recommended Salesforce Playbook Action</strong>
+          <span id="outAction">--</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="table-header">
+        <div>
+          <h2 style="margin:0;">Scored Salesforce Portfolio Sample (2026-Q2)</h2>
+          <div class="muted">Click "Inspect" on any Account to load its live signals into the Sandbox above.</div>
+        </div>
+        <div class="filter-group">
+          <button class="active" onclick="filterTier('ALL', this)">All</button>
+          <button onclick="filterTier('Critical', this)">Critical</button>
+          <button onclick="filterTier('High', this)">High</button>
+          <button onclick="filterTier('Medium', this)">Medium</button>
+          <button onclick="filterTier('Low', this)">Low</button>
+        </div>
+      </div>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>Account</th>
+              <th>Segment</th>
+              <th>ARR</th>
+              <th>Churn Score</th>
+              <th>Tier</th>
+              <th>Expansion</th>
+              <th>Top Driver</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="accountsTableBody">
+            <tr><td colspan="8" class="muted">Loading scored accounts...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let allSampleAccounts = [];
+    let currentFilter = 'ALL';
+    let currentBasePayload = {
+      account_id: "001SF000001",
+      account_name: "Apex Freight Logistics",
+      segment: "Mid-Market",
+      industry: "Logistics",
+      arr_usd: 56000,
+      contracted_vehicles: 100,
+      tenure_months: 16,
+      days_to_renewal: 28,
+      billing_overdue_days: 18,
+      nps_score: -15,
+      qbr_completed_last_90d: 0,
+      exec_sponsor_engaged: 0,
+      active_vehicles_30d: 52,
+      avg_daily_logins_30d: 11,
+      prior_30d_logins: 28,
+      safety_alerts_per_vehicle: 3.1,
+      eld_compliance_rate: 84.0,
+      api_integration_active: 0,
+      feature_adoption_score: 44,
+      support_tickets_30d: 6,
+      high_severity_tickets_30d: 3,
+      avg_ticket_resolution_hrs: 28.0,
+      csat_score: 3.1
+    };
+
+    function tierColor(tier) {
+      if (tier === 'Critical') return '#ef4444';
+      if (tier === 'High') return '#f97316';
+      if (tier === 'Medium') return '#eab308';
+      return '#22c55e';
+    }
+
+    async function scoreSandbox() {
+      currentBasePayload.account_name = document.getElementById('inName').value || 'Apex Freight';
+      currentBasePayload.segment = document.getElementById('inSegment').value;
+      currentBasePayload.active_vehicles_30d = Number(document.getElementById('inActive').value);
+      currentBasePayload.avg_daily_logins_30d = Number(document.getElementById('inLogins').value);
+      currentBasePayload.high_severity_tickets_30d = Number(document.getElementById('inHighTickets').value);
+      currentBasePayload.support_tickets_30d = Math.max(currentBasePayload.support_tickets_30d, currentBasePayload.high_severity_tickets_30d + 1);
+      currentBasePayload.days_to_renewal = Number(document.getElementById('inRenewal').value);
+      currentBasePayload.billing_overdue_days = Number(document.getElementById('inOverdue').value);
+      currentBasePayload.feature_adoption_score = Number(document.getElementById('inAdoption').value);
+      currentBasePayload.nps_score = Number(document.getElementById('inNps').value);
+      currentBasePayload.arr_usd = Number(document.getElementById('inArr').value) || 45000;
+
+      document.getElementById('lblSegment').textContent = currentBasePayload.segment;
+      document.getElementById('lblContracted').textContent = currentBasePayload.contracted_vehicles;
+      document.getElementById('valActive').textContent = currentBasePayload.active_vehicles_30d;
+      document.getElementById('valLogins').textContent = currentBasePayload.avg_daily_logins_30d;
+      document.getElementById('valHighTickets').textContent = currentBasePayload.high_severity_tickets_30d;
+      document.getElementById('valRenewal').textContent = currentBasePayload.days_to_renewal;
+      document.getElementById('valOverdue').textContent = currentBasePayload.billing_overdue_days;
+      document.getElementById('valAdoption').textContent = currentBasePayload.feature_adoption_score;
+      document.getElementById('valNps').textContent = currentBasePayload.nps_score;
+
+      const res = await fetch('/predict', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(currentBasePayload)
+      });
+      const data = await res.json();
+
+      document.getElementById('outAccountName').textContent = `${data.account_name} (${data.account_id})`;
+      document.getElementById('outChurnScore').textContent = `${data.churn_risk_score.toFixed(1)}%`;
+      document.getElementById('outLatency').textContent = `API scoring latency: ${data.latency_ms} ms`;
+
+      const badge = document.getElementById('outTierBadge');
+      badge.textContent = data.churn_risk_tier;
+      badge.className = `tier-badge tier-${data.churn_risk_tier}`;
+
+      const bar = document.getElementById('outChurnBar');
+      bar.style.width = `${Math.min(100, data.churn_risk_score)}%`;
+      bar.style.background = tierColor(data.churn_risk_tier);
+
+      document.getElementById('outExpScore').textContent = `${data.expansion_propensity.toFixed(1)}%`;
+      document.getElementById('outExpBar').style.width = `${Math.min(100, data.expansion_propensity)}%`;
+
+      const list = document.getElementById('outDrivers');
+      list.innerHTML = data.top_risk_drivers.map(d => `<li><strong>${d.label}:</strong> ${d.description}</li>`).join('');
+      document.getElementById('outAction').textContent = data.recommended_action;
+    }
+
+    function renderTable() {
+      const tbody = document.getElementById('accountsTableBody');
+      const filtered = currentFilter === 'ALL'
+        ? allSampleAccounts
+        : allSampleAccounts.filter(r => r.prediction.churn_risk_tier === currentFilter);
+
+      tbody.innerHTML = filtered.map((row, idx) => {
+        const p = row.prediction;
+        const inp = row.input;
+        const topDriver = p.top_risk_drivers.length ? p.top_risk_drivers[0].description : '-';
+        return `
+          <tr>
+            <td><strong>${p.account_name}</strong><br><span class="muted">${p.account_id}</span></td>
+            <td>${inp.segment}</td>
+            <td>$${Number(p.arr_usd).toLocaleString()}</td>
+            <td><strong>${p.churn_risk_score.toFixed(1)}%</strong></td>
+            <td><span class="tier-badge tier-${p.churn_risk_tier}" style="font-size:0.72rem;padding:3px 9px;">${p.churn_risk_tier}</span></td>
+            <td>${p.expansion_propensity.toFixed(1)}%</td>
+            <td style="max-width:300px;">${topDriver}</td>
+            <td><button class="btn-load" onclick="loadAccount('${p.account_id}')">Inspect</button></td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function filterTier(tier, btn) {
+      currentFilter = tier;
+      document.querySelectorAll('.filter-group button').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      renderTable();
+    }
+
+    function loadAccount(accountId) {
+      const found = allSampleAccounts.find(r => r.prediction.account_id === accountId);
+      if (!found) return;
+      currentBasePayload = { ...found.input };
+      document.getElementById('inName').value = currentBasePayload.account_name;
+      document.getElementById('inSegment').value = currentBasePayload.segment;
+      document.getElementById('inActive').max = Math.max(110, currentBasePayload.contracted_vehicles + 10);
+      document.getElementById('inActive').value = currentBasePayload.active_vehicles_30d;
+      document.getElementById('inLogins').max = Math.max(60, Math.round(currentBasePayload.prior_30d_logins * 1.6));
+      document.getElementById('inLogins').value = Math.round(currentBasePayload.avg_daily_logins_30d);
+      document.getElementById('inHighTickets').value = Math.min(8, currentBasePayload.high_severity_tickets_30d);
+      document.getElementById('inRenewal').value = currentBasePayload.days_to_renewal;
+      document.getElementById('inOverdue').value = currentBasePayload.billing_overdue_days;
+      document.getElementById('inAdoption').value = Math.round(currentBasePayload.feature_adoption_score);
+      document.getElementById('inNps').value = currentBasePayload.nps_score;
+      document.getElementById('inArr').value = Math.round(currentBasePayload.arr_usd);
+      scoreSandbox();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    async function init() {
+      const res = await fetch('/sample-accounts');
+      const data = await res.json();
+      allSampleAccounts = data.accounts || [];
+
+      const bestName = data.metrics.selected_churn_model;
+      const bestMetrics = data.metrics.churn_benchmarks[bestName];
+      document.getElementById('modelBadge').textContent = `${bestName} v${data.metrics.model_version} • Temporal Holdout Verified`;
+      document.getElementById('kpiRocAuc').textContent = bestMetrics.roc_auc.toFixed(3);
+      document.getElementById('kpiTop20').textContent = `${(bestMetrics.top20_recall * 100).toFixed(1)}%`;
+      document.getElementById('kpiLift').textContent = `Top-Decile Lift: ${bestMetrics.top_decile_lift}x`;
+      document.getElementById('kpiCritical').textContent = data.summary.critical_count;
+      document.getElementById('kpiArrRisk').textContent = `$${Number(data.summary.arr_at_risk_usd).toLocaleString()}`;
+
+      renderTable();
+      await scoreSandbox();
+    }
+
+    ['inName', 'inSegment', 'inActive', 'inLogins', 'inHighTickets', 'inRenewal', 'inOverdue', 'inAdoption', 'inNps', 'inArr']
+      .forEach(id => document.getElementById(id).addEventListener('input', scoreSandbox));
+
+    init();
+  </script>
+</body>
+</html>

@@ -1,0 +1,58 @@
+{
+  "model_version": "1.0.0",
+  "selected_churn_model": "LogisticRegression",
+  "train_rows": 3000,
+  "test_rows": 600,
+  "train_quarters": [
+    "2025-Q1",
+    "2025-Q2",
+    "2025-Q3",
+    "2025-Q4",
+    "2026-Q1"
+  ],
+  "test_quarters": [
+    "2026-Q2"
+  ],
+  "test_churn_rate": 0.2433,
+  "test_expansion_rate": 0.2583,
+  "churn_benchmarks": {
+    "LogisticRegression": {
+      "roc_auc": 0.9335,
+      "pr_auc": 0.8441,
+      "brier_score": 0.0813,
+      "top_decile_lift": 3.77,
+      "top20_recall": 0.6918,
+      "top20_arr_capture": 0.7321
+    },
+    "RandomForest": {
+      "roc_auc": 0.9316,
+      "pr_auc": 0.8567,
+      "brier_score": 0.085,
+      "top_decile_lift": 3.9,
+      "top20_recall": 0.6918,
+      "top20_arr_capture": 0.6877
+    },
+    "CalibratedHistGBM": {
+      "roc_auc": 0.9254,
+      "pr_auc": 0.8328,
+      "brier_score": 0.0849,
+      "top_decile_lift": 3.84,
+      "top20_recall": 0.6781,
+      "top20_arr_capture": 0.6907
+    }
+  },
+  "expansion_model_metrics": {
+    "roc_auc": 0.8631,
+    "pr_auc": 0.6528,
+    "brier_score": 0.1277,
+    "top_decile_lift": 2.9,
+    "top20_recall": 0.5161,
+    "top20_arr_capture": 0.5461
+  },
+  "portfolio_summary_2026_q2": {
+    "total_arr_usd": 41141821.7,
+    "critical_accounts_count": 80,
+    "critical_arr_at_risk_usd": 4733655.92,
+    "high_or_critical_arr_usd": 7238520.41
+  }
+}

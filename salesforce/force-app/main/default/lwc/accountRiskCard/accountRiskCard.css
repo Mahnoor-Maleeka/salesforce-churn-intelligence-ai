@@ -1,0 +1,88 @@
+.score-number {
+    font-size: 2rem;
+    font-weight: 700;
+    line-height: 1.1;
+    color: #032d60;
+}
+
+.tier-pill {
+    padding: 0.3rem 0.85rem;
+    border-radius: 999px;
+    font-weight: 700;
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
+.tier-Critical {
+    background-color: #feded8;
+    color: #ba0517;
+    border: 1px solid #ba0517;
+}
+
+.tier-High {
+    background-color: #fef1cd;
+    color: #8c4b02;
+    border: 1px solid #dd7a01;
+}
+
+.tier-Medium {
+    background-color: #fef9c3;
+    color: #854d0e;
+    border: 1px solid #ca8a04;
+}
+
+.tier-Low {
+    background-color: #dcfce7;
+    color: #166534;
+    border: 1px solid #2e844a;
+}
+
+.progress-track {
+    height: 10px;
+    background-color: #ecebea;
+    border-radius: 999px;
+    overflow: hidden;
+}
+
+.progress-track_thin {
+    height: 7px;
+}
+
+.progress-fill {
+    height: 100%;
+    border-radius: 999px;
+    transition: width 0.25s ease;
+}
+
+.progress-fill_expansion {
+    background-color: #0176d3;
+}
+
+.driver-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.driver-item {
+    background-color: #f3f3f3;
+    border-left: 3px solid #0176d3;
+    padding: 0.45rem 0.65rem;
+    margin-bottom: 0.4rem;
+    border-radius: 0.25rem;
+    font-size: 0.83rem;
+}
+
+.action-callout {
+    background-color: #eef4ff;
+    border: 1px solid #0176d3;
+    border-radius: 0.35rem;
+    padding: 0.65rem 0.75rem;
+}
+
+.action-label {
+    color: #014486;
+    font-weight: 700;
+    margin-bottom: 0.2rem;
+}

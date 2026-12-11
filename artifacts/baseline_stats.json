@@ -1,0 +1,17 @@
+{
+  "active_vehicles_30d": 59.0,
+  "avg_daily_logins_30d": 29.0,
+  "high_severity_tickets_30d": 0.0,
+  "support_tickets_30d": 2.0,
+  "days_to_renewal": 194.0,
+  "billing_overdue_days": 0.0,
+  "feature_adoption_score": 70.0,
+  "nps_score": 41.0,
+  "csat_score": 4.18,
+  "avg_ticket_resolution_hrs": 18.5,
+  "eld_compliance_rate": 93.1,
+  "exec_sponsor_engaged": 1.0,
+  "qbr_completed_last_90d": 1.0,
+  "api_integration_active": 1.0,
+  "vehicle_utilization_rate": 0.8386
+}

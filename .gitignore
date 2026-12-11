@@ -1,0 +1,27 @@
+# Python & Virtual Environments
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Environment & Local Secrets
+.env
+.env.*
+
+# Salesforce CLI / Local Org State
+.sf/
+.sfdx/
+*.local
+
+# Large raw scratch datasets
+data/raw_large.csv
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

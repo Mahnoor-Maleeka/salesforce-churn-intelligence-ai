@@ -1,0 +1,87 @@
+<template>
+    <lightning-card title="AI Churn &amp; Expansion Intelligence" icon-name="standard:einstein_replies">
+        <div slot="actions">
+            <lightning-button
+                label="Re-Score with AI"
+                variant="brand"
+                onclick={handleRescore}
+                disabled={isLoading}
+            ></lightning-button>
+        </div>
+
+        <div class="slds-p-around_medium">
+            <template if:true={isLoading}>
+                <div class="slds-is-relative slds-p-vertical_large">
+                    <lightning-spinner alternative-text="Scoring Account..." size="medium"></lightning-spinner>
+                </div>
+            </template>
+
+            <template if:true={hasScore}>
+                <div class="score-banner slds-grid slds-grid_align-spread slds-grid_vertical-align-center slds-m-bottom_small">
+                    <div>
+                        <div class="slds-text-title_caps slds-text-color_weak">Churn Risk Score</div>
+                        <div class="score-number">{formattedChurnScore}%</div>
+                    </div>
+                    <span class={tierBadgeClass}>{riskTier}</span>
+                </div>
+
+                <div class="progress-track slds-m-bottom_medium">
+                    <div class="progress-fill" style={churnBarStyle}></div>
+                </div>
+
+                <div class="slds-grid slds-grid_align-spread slds-m-bottom_xx-small">
+                    <span class="slds-text-body_small slds-text-color_weak">Expansion Propensity</span>
+                    <span class="slds-text-body_small slds-text-title_bold">{formattedExpansionScore}%</span>
+                </div>
+                <div class="progress-track progress-track_thin slds-m-bottom_medium">
+                    <div class="progress-fill progress-fill_expansion" style={expansionBarStyle}></div>
+                </div>
+
+                <template if:true={driverLines.length}>
+                    <div class="slds-text-title_caps slds-text-color_weak slds-m-bottom_x-small">
+                        Top Explainable Risk Drivers
+                    </div>
+                    <ul class="driver-list slds-m-bottom_medium">
+                        <template for:each={driverLines} for:item="driver">
+                            <li key={driver.id} class="driver-item">{driver.text}</li>
+                        </template>
+                    </ul>
+                </template>
+
+                <template if:true={recommendedAction}>
+                    <div class="action-callout slds-m-bottom_small">
+                        <div class="slds-text-title_caps action-label">Recommended CS / AE Playbook</div>
+                        <div class="slds-text-body_regular">{recommendedAction}</div>
+                    </div>
+                </template>
+
+                <template if:true={lastScoredAt}>
+                    <div class="slds-text-body_small slds-text-color_weak">
+                        Last Scored:
+                        <lightning-formatted-date-time
+                            value={lastScoredAt}
+                            year="numeric"
+                            month="short"
+                            day="2-digit"
+                            hour="2-digit"
+                            minute="2-digit"
+                        ></lightning-formatted-date-time>
+                    </div>
+                </template>
+            </template>
+
+            <template if:false={hasScore}>
+                <div class="slds-box slds-theme_shade slds-text-align_center slds-p-vertical_medium">
+                    <p class="slds-m-bottom_small">
+                        This Account has not been scored by the Churn Intelligence Engine yet.
+                    </p>
+                    <lightning-button
+                        label="Run Initial AI Score"
+                        variant="brand-outline"
+                        onclick={handleRescore}
+                    ></lightning-button>
+                </div>
+            </template>
+        </div>
+    </lightning-card>
+</template>
